@@ -1,0 +1,28 @@
+{
+  "name": "totem-cursor-cli",
+  "publisher": "behaviorengineering",
+  "displayName": "Cursor CLI",
+  "description": "Totem harness for Cursor CLI (agent acp over ACP)",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/behaviorengineering/totem-cursor-cli.git"
+  },
+  "license": "MIT",
+  "contributes": {
+    "totemHarnesses": [
+      {
+        "id": "cursor-cli",
+        "name": "Cursor CLI",
+        "command": "agent",
+        "args": ["acp"],
+        "signIn": "agent login",
+        "controls": ["model"],
+        "logo": "./media/logo.svg"
+      }
+    ]
+  }
+}

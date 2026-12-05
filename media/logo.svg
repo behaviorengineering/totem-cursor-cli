@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Cursor CLI harness">
+  <rect width="48" height="48" rx="10" fill="#1a2332"/>
+  <path d="M14 34V14l20 10-20 10z" fill="#7eb8ff"/>
+  <circle cx="36" cy="14" r="4" fill="#3d9eff"/>
+</svg>
