@@ -12,16 +12,25 @@
     "url": "https://github.com/behaviorengineering/totem-cursor-cli.git"
   },
   "license": "MIT",
+  "main": "./extension.js",
   "contributes": {
+    "commands": [
+      {
+        "command": "totem.cursorCli.ensureCli",
+        "title": "Install pinned CLI",
+        "category": "Totem"
+      }
+    ],
     "totemHarnesses": [
       {
         "id": "cursor-cli",
         "name": "Cursor CLI",
-        "command": "agent",
+        "command": "./wrapper.js",
         "args": ["acp"],
         "signIn": "agent login",
         "controls": ["model"],
-        "logo": "./media/logo.svg"
+        "logo": "./media/logo.svg",
+        "readyFile": ".totem-cli-ready"
       }
     ]
   }
