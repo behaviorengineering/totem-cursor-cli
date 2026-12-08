@@ -2,7 +2,38 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const { spawnSync } = require('node:child_process');
+
+/**
+ * The cursor.com installer always writes under ~/.local/share/cursor-agent; link the newest build into pin/bin/agent.
+ * @param {string} binDir
+ */
+function linkInstalledAgentIntoPin(binDir) {
+    const agentPath = path.join(binDir, 'agent');
+    if (fs.existsSync(agentPath)) {
+        return;
+    }
+    const home = process.env.HOME || os.homedir();
+    const versionsDir = path.join(home, '.local', 'share', 'cursor-agent', 'versions');
+    if (!fs.existsSync(versionsDir)) {
+        return;
+    }
+    const versions = fs.readdirSync(versionsDir)
+        .filter(name => !name.startsWith('.'))
+        .map(name => {
+            const versionDir = path.join(versionsDir, name);
+            return { name, mtimeMs: fs.statSync(versionDir).mtimeMs };
+        })
+        .sort((a, b) => b.mtimeMs - a.mtimeMs);
+    for (const { name } of versions) {
+        const cursorAgent = path.join(versionsDir, name, 'cursor-agent');
+        if (fs.existsSync(cursorAgent)) {
+            fs.symlinkSync(cursorAgent, agentPath);
+            return;
+        }
+    }
+}
 
 /**
  * @param {{ pinRoot: string, cliVersion: string, markerPath?: string }} options
@@ -25,8 +56,12 @@ function ensureCli(options) {
             stdio: 'pipe',
             encoding: 'utf8'
         });
-        if (install.status !== 0 || !fs.existsSync(agentPath)) {
+        if (install.status !== 0) {
             throw new Error(install.stderr || install.stdout || `Cursor CLI install exited ${install.status ?? 'unknown'}`);
+        }
+        linkInstalledAgentIntoPin(binDir);
+        if (!fs.existsSync(agentPath)) {
+            throw new Error('Cursor CLI install did not produce pin/bin/agent');
         }
     }
     if (options.markerPath) {
