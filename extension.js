@@ -8,8 +8,7 @@ function readVersion(fileName) {
 }
 
 async function runEnsureCli(context) {
-    const storage = context.globalStorageUri.fsPath;
-    const pinRoot = path.join(storage, 'pin');
+    const pinRoot = path.join(context.extensionPath, 'pin');
     const marker = path.join(context.extensionPath, '.totem-cli-ready');
     ensureCli({
         pinRoot,

@@ -1,19 +1,18 @@
 # Cursor CLI harness for Totem
 
-This VS Code extension is a **Totem harness** only. It contributes `cursor-cli` on `contributes.totemHarnesses`. Totem installs it from the Extensions view and starts Cursor's `agent acp` process over ACP. There is no activation code in this package.
+This VS Code extension is a **Totem harness** only. It contributes `cursor-cli` on `contributes.totemHarnesses`. Totem installs it from the Extensions view, pins the Cursor CLI into this extension's `pin/` folder, and starts `agent acp` over ACP.
 
 ## Requirements
 
-- [Cursor CLI](https://cursor.com/docs/cli) on your PATH as `agent`
-- Confirm with: `which agent`
-- Sign in before chatting: `agent login`
+- Network for the pinned CLI install (Totem runs this during **Set up a harness…**)
+- Cursor CLI sign-in: `agent login` on your PATH after pin, or the pinned `pin/bin/agent login`
 
 ## Install in Totem
 
 1. Pack a vsix (see below) or download a release artifact.
 2. In Totem, open **Extensions**.
 3. Choose **Install from VSIX…** and pick `totem-cursor-cli-0.1.0.vsix`.
-4. On the new chat page, use **Set up a harness…**, pick **Cursor CLI**, choose a logo colour, and complete sign-in when Totem opens a terminal (`agent login`).
+4. On the new chat page, use **Set up a harness…**, pick **Cursor CLI**, choose a logo colour, and complete sign-in when Totem opens a terminal (`scripts/ensure-and-login.js`).
 
 ## Pack the vsix
 
@@ -21,16 +20,26 @@ This VS Code extension is a **Totem harness** only. It contributes `cursor-cli` 
 npx --yes @vscode/vsce package
 ```
 
+## Run unit tests
+
+```sh
+npm install --save-dev mocha chai ts-node typescript @types/mocha @types/chai
+npm test
+```
+
+Real `ensureCli` tests need network unless `TOTEM_SKIP_CLI_ENSURE=1` (they skip curl install).
+
 ## How Totem runs this harness
 
 | Field | Value |
 | --- | --- |
 | Harness id | `cursor-cli` |
-| Program | `agent` |
+| Program | `./wrapper.js` |
 | Arguments | `acp` |
-| Sign-in | `agent login` (run in Totem's terminal during set-up) |
+| Sign-in | `./scripts/ensure-and-login.js` (pins CLI, then `agent login` when available) |
+| Ready | `.totem-cli-ready` on the extension folder |
 
-Totem does not ship Cursor. This extension does not bundle the CLI.
+Totem does not ship Cursor. The CLI is installed under `pin/` during set-up.
 
 ## License
 
