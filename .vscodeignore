@@ -3,3 +3,4 @@ src/**/*.spec.ts
 tsconfig.json
 .gitignore
 **/.DS_Store
+pin/**
