@@ -4,13 +4,14 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { resolveCliExecutable } = require('./src/resolve-cli');
+const { installHelp } = require('./src/install-help');
 
 const extensionRoot = __dirname;
 const pinRoot = process.env.TOTEM_CURSOR_CLI_PIN_ROOT || path.join(extensionRoot, 'pin');
 
 const executable = resolveCliExecutable({ extensionRoot, pinRoot });
 if (!executable) {
-    process.stderr.write('Cursor CLI is not installed. Run Install pinned CLI on the Cursor CLI extension.\n');
+    process.stderr.write(`Cursor CLI is not installed. Choose Set up a harness… and sign in, or run Install pinned CLI on the Cursor CLI extension.\n${installHelp(process.platform)}\n`);
     process.exit(1);
 }
 

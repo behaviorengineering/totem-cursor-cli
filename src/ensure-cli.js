@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
+const { canInstall, installHelp } = require('./install-help');
 
 /**
  * The cursor.com installer always writes under ~/.local/share/cursor-agent; link the newest build into pin/bin/agent.
@@ -45,6 +46,9 @@ function ensureCli(options) {
     fs.mkdirSync(binDir, { recursive: true });
     const agentPath = path.join(binDir, 'agent');
     if (!fs.existsSync(agentPath)) {
+        if (!canInstall(process.platform)) {
+            throw new Error(installHelp(process.platform));
+        }
         const env = {
             ...process.env,
             CURSOR_CLI_INSTALL_DIR: binDir,
@@ -57,11 +61,12 @@ function ensureCli(options) {
             encoding: 'utf8'
         });
         if (install.status !== 0) {
-            throw new Error(install.stderr || install.stdout || `Cursor CLI install exited ${install.status ?? 'unknown'}`);
+            const reason = install.stderr || install.stdout || `Cursor CLI install exited ${install.status ?? 'unknown'}`;
+            throw new Error(`${reason.trim()}\n\n${installHelp(process.platform)}`);
         }
         linkInstalledAgentIntoPin(binDir);
         if (!fs.existsSync(agentPath)) {
-            throw new Error('Cursor CLI install did not produce pin/bin/agent');
+            throw new Error(`Cursor CLI install did not produce pin/bin/agent.\n\n${installHelp(process.platform)}`);
         }
     }
     if (options.markerPath) {
