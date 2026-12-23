@@ -3,7 +3,7 @@
   "publisher": "behaviorengineering",
   "displayName": "Cursor CLI",
   "description": "Totem harness for Cursor CLI (agent acp over ACP)",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "engines": {
     "vscode": "^1.74.0"
   },
@@ -33,6 +33,9 @@
           "acp"
         ],
         "signIn": "./scripts/ensure-and-login.js",
+        "status": "./scripts/status.js",
+        "signOut": "./scripts/sign-out.js",
+        "accountEnv": "TOTEM_CURSOR_HOME",
         "controls": [
           "model"
         ],

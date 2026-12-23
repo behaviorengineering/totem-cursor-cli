@@ -11,7 +11,7 @@ This VS Code extension is a **Totem harness** only. It contributes `cursor-cli` 
 
 1. Pack a vsix (see below) or download a release artifact.
 2. In Totem, open **Extensions**.
-3. Choose **Install from VSIX…** and pick `totem-cursor-cli-0.1.0.vsix`.
+3. Choose **Install from VSIX…** and pick `totem-cursor-cli-0.1.1.vsix`.
 4. On the new chat page, use **Set up a harness…**, pick **Cursor CLI**, choose a logo colour, and complete sign-in when Totem opens a terminal (`scripts/ensure-and-login.js`).
 
 ## Install the Cursor CLI by system
@@ -54,8 +54,23 @@ Real `ensureCli` tests need network unless `TOTEM_SKIP_CLI_ENSURE=1` (they skip 
 | Harness id | `cursor-cli` |
 | Program | `./wrapper.js` |
 | Arguments | `acp` |
-| Sign-in | `./scripts/ensure-and-login.js` (pins CLI, then `agent login` when available) |
+| Sign-in | `./scripts/ensure-and-login.js` (pins CLI, then `agent login` when available; hands the sign-in link to `BROWSER` when it is set) |
+| Status | `./scripts/status.js` (`agent status --format json`, printed as `{ "signedIn": ..., "account": ... }`) |
+| Sign out | `./scripts/sign-out.js` (`agent logout`) |
+| Instance folder | `TOTEM_CURSOR_HOME` |
 | Ready | `.totem-cli-ready` on the extension folder |
+
+### Each instance signs in on its own
+
+Cursor keeps its sign-in in the Keychain under one fixed name, so two accounts cannot sit side by side there. For a named instance, Totem sets `TOTEM_CURSOR_HOME` to the instance's folder, and the wrapper and the scripts run Cursor with:
+
+- `HOME` set to a `home` folder inside the instance's folder, holding a link to each entry of your real home, so git, gh and ssh still find their settings
+- a `.cursor` folder of its own in that home, linking to your real `~/.cursor` except `auth.json`
+- `AGENT_CLI_CREDENTIAL_STORE=file`, so Cursor keeps the instance's sign-in in that `auth.json`
+
+The default instance has no folder, so it keeps your real home and the Keychain sign-in.
+
+When `BROWSER` is set, the sign-in script runs `agent login` with `NO_OPEN_BROWSER=1` and passes the link Cursor prints to `BROWSER`, since Cursor ignores `BROWSER` itself. Totem uses this to open each instance's sign-in in a browser of its own.
 
 Totem does not ship Cursor. The CLI is installed under `pin/` during set-up.
 
