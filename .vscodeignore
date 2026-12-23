@@ -4,3 +4,6 @@ tsconfig.json
 .gitignore
 **/.DS_Store
 pin/**
+.totem-cli-ready
+*.vsix
+.claude/**

@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { resolveCliExecutable } = require('./src/resolve-cli');
 const { installHelp } = require('./src/install-help');
+const { instanceEnv } = require('./src/cursor-home');
 
 const extensionRoot = __dirname;
 const pinRoot = process.env.TOTEM_CURSOR_CLI_PIN_ROOT || path.join(extensionRoot, 'pin');
@@ -25,7 +26,8 @@ try {
 
 const run = executable.endsWith('.js') ? { command: process.execPath, args: [executable, ...process.argv.slice(2)] }
     : { command: executable, args: process.argv.slice(2) };
-const child = spawn(run.command, run.args, { stdio: 'inherit', env: process.env });
+// A named instance runs in its own home folder, so its chats use its own sign-in.
+const child = spawn(run.command, run.args, { stdio: 'inherit', env: instanceEnv(process.env) });
 child.on('exit', code => process.exit(code ?? 1));
 child.on('error', err => {
     process.stderr.write(`${err.message}\n`);
