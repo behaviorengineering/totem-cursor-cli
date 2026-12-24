@@ -11,7 +11,7 @@ This VS Code extension is a **Totem harness** only. It contributes `cursor-cli` 
 
 1. Pack a vsix (see below) or download a release artifact.
 2. In Totem, open **Extensions**.
-3. Choose **Install from VSIX…** and pick `totem-cursor-cli-0.1.1.vsix`.
+3. Choose **Install from VSIX…** and pick `totem-cursor-cli-0.1.2.vsix`.
 4. On the new chat page, use **Set up a harness…**, pick **Cursor CLI**, choose a logo colour, and complete sign-in when Totem opens a terminal (`scripts/ensure-and-login.js`).
 
 ## Install the Cursor CLI by system
@@ -71,6 +71,10 @@ Cursor keeps its sign-in in the Keychain under one fixed name, so two accounts c
 The default instance has no folder, so it keeps your real home and the Keychain sign-in.
 
 When `BROWSER` is set, the sign-in script runs `agent login` with `NO_OPEN_BROWSER=1` and passes the link Cursor prints to `BROWSER`, since Cursor ignores `BROWSER` itself. Totem uses this to open each instance's sign-in in a browser of its own.
+
+### Chat folders are trusted
+
+Cursor asks you to trust a folder before it works there, and it cannot ask while Totem runs it in the background. The wrapper starts `agent --trust acp`, so **every folder you chat in is trusted without asking**. Cursor then uses that folder's own settings, so open only folders whose contents you trust.
 
 Totem does not ship Cursor. The CLI is installed under `pin/` during set-up.
 
