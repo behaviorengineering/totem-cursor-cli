@@ -6,6 +6,7 @@ const path = require('node:path');
 const { resolveCliExecutable } = require('./src/resolve-cli');
 const { installHelp } = require('./src/install-help');
 const { instanceEnv } = require('./src/cursor-home');
+const { agentArgs } = require('./src/agent-args');
 
 const extensionRoot = __dirname;
 const pinRoot = process.env.TOTEM_CURSOR_CLI_PIN_ROOT || path.join(extensionRoot, 'pin');
@@ -24,8 +25,9 @@ try {
     // Totem also checks after ensureCli; a failed marker must not block the agent.
 }
 
-const run = executable.endsWith('.js') ? { command: process.execPath, args: [executable, ...process.argv.slice(2)] }
-    : { command: executable, args: process.argv.slice(2) };
+const args = agentArgs(process.argv.slice(2));
+const run = executable.endsWith('.js') ? { command: process.execPath, args: [executable, ...args] }
+    : { command: executable, args };
 // A named instance runs in its own home folder, so its chats use its own sign-in.
 const child = spawn(run.command, run.args, { stdio: 'inherit', env: instanceEnv(process.env) });
 child.on('exit', code => process.exit(code ?? 1));
